@@ -2,7 +2,7 @@
 
 来源：w2.oh-code.com/features/
 
-> 本文每个模块只配 1–2 个代表性示例；**完整链接清单以 [06-资源链接.md](./06-资源链接.md) 为准**（新增/改名时只改 06，再回来对齐这里）。
+> 本文每个模块只配 1–2 个代表性示例；**完整链接清单以 [06-resource-links.md](./06-resource-links.md) 为准**（新增/改名时只改 06，再回来对齐这里）。
 
 ## OLED 屏（0.96 寸）
 
@@ -57,6 +57,6 @@
 
 ## 编程方式
 
-- 源师兄官方编程环境 **OHCode**：国产自主可控，图形化 + Python 双模式。官网称有在线版与 Windows/mac/麒麟/统信离线版，但**公开下载页目前只有 Windows 与 macOS**（详见 [05](./05-软件与编程.md)）。
+- 源师兄官方编程环境 **OHCode**：国产自主可控，图形化 + Python 双模式。官网称有在线版与 Windows/mac/麒麟/统信离线版，但**公开下载页目前只有 Windows 与 macOS**（详见 [05](./05-software-and-programming.md)）。
 - 在线：https://ide.oh-code.com/v2
 - 离线下载：https://w2.oh-code.com/download/

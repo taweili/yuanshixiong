@@ -8,7 +8,7 @@
 - 离线版本：https://w2.oh-code.com/download/ （最新版 V1.0.3）
   - **公开可下载**：Windows（适配 Win10/11）、macOS 两个包。
   - **官网承诺但下载页未提供**：麒麟、统信。`lets-start` 页面原文写"提供 windows、mac、麒麟、统信离线版本"，但 2026-11 核对下载页只有前两个包；国产系统需经客服/销售渠道索取，不要指望公开页能下到。
-  - 通用 Ubuntu / Debian 无官方离线包，走在线版或 [07](./07-Linux开发指南.md) 的 microPython 工具链。
+  - 通用 Ubuntu / Debian 无官方离线包，走在线版或 [07](./07-linux-development-guide.md) 的 microPython 工具链。
 
 ### 特点
 

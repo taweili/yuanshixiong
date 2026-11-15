@@ -1,6 +1,6 @@
 # 08 Arch Linux 下搭建源师兄 / WS63 开发环境
 
-面向 Arch Linux（含 Omarchy/Manjaro 等 Arch 系）原生环境 + Docker/Distrobox 方案。前置阅读：[07-Linux开发指南.md](./07-Linux开发指南.md)。
+面向 Arch Linux（含 Omarchy/Manjaro 等 Arch 系）原生环境 + Docker/Distrobox 方案。前置阅读：[07-linux-development-guide.md](./07-linux-development-guide.md)。
 
 > 标记约定：⬜ 已核实 / 可复现｜🔶 待实测。包名与仓库归属按 Arch 官方仓库 2026-11 状态核对。
 
@@ -33,7 +33,7 @@ distrobox create --name ws63 --image ubuntu:20.04
 distrobox enter ws63
 ```
 
-进入容器后就是标准 Ubuntu 20.04，按 [07 指南](./07-Linux开发指南.md) 的 Ubuntu 步骤装依赖、编译。容器默认挂载整个 `$HOME`；源码放在宿主家目录下的任意路径（如 `~/work/ws63`）即可直接访问。
+进入容器后就是标准 Ubuntu 20.04，按 [07 指南](./07-linux-development-guide.md) 的 Ubuntu 步骤装依赖、编译。容器默认挂载整个 `$HOME`；源码放在宿主家目录下的任意路径（如 `~/work/ws63`）即可直接访问。
 
 串口：Distrobox 默认把宿主机 `/dev` 带进容器，一般能直接看到 `/dev/ttyUSB0`。若看不到，注意 `--additional-flags` 是 **create 阶段**的参数，`distrobox enter` 不接受它，必须删掉重建：
 
