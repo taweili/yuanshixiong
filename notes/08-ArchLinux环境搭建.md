@@ -10,14 +10,14 @@
 
 | 差异点 | Ubuntu 20.04 | Arch Linux（rolling） | 影响 |
 | --- | --- | --- | --- |
-| glibc | 2.31 | 2.4x（很新） | 老构建脚本按 glibc 版本选择预编译包；预编译 LLVM/工具链可能报 `version GLIBC_2.34 not found` 之类 |
+| glibc | 2.31 | 2.4x（很新） | **注意方向**：glibc 向后兼容，旧二进制在新系统上通常能跑；`version GLIBC_2.3x not found` 是"老系统跑新二进制"的报错，Arch 上反而少见。真正的坑是构建脚本按发行版/版本号选分支，以及个别 pip 轮子只提供旧 ABI |
 | Python | 系统自带 3.8，可直接 `pip` | 默认 3.13，且 **PEP 668** `externally-managed-environment` 禁止系统级 pip | WS63/OH-SDK 要 Python 3.8/3.9，必须另建环境 |
 | 基础包 | `build-essential` | `base-devel` | 包名不同 |
 | python3.8 | apt 有 | **官方仓库无**，需 AUR/pyenv/conda/Docker | 必须换方案 |
 | 串口驱动 | 需装 CH341SER | **内核自带 `ch341`**，即插即用 | Arch 反而更省事 |
 | WSL2 | 不适用 | 不适用 | 用 Docker/Distrobox 模拟 Ubuntu |
 
-**结论：在 Arch 上做 WS63 固件编译，最稳的是 Docker/Distrobox（Ubuntu 20.04）；原生 Arch 可行但需要处理 Python 与 glibc 兼容，适合爱折腾的人。**
+**结论：在 Arch 上做 WS63 固件编译，最稳的是 Docker/Distrobox（Ubuntu 20.04）；原生 Arch 可行，但主要障碍是 Python 版本（3.13 vs 3.8/3.9）与 PEP 668，不是 glibc。**
 
 ---
 
@@ -216,7 +216,7 @@ fbb doctor
 | --- | --- | --- |
 | `externally-managed-environment` | PEP 668 | 用 venv/conda/pyenv，别用系统 pip |
 | `hb env` / `ohos-build` 异常 | hb 版本旧/环境不匹配 | `pip install "ohos-build==0.4.6"`，或重装 |
-| `version GLIBC_2.34/2.35 not found` | 预编译工具链/LLVM 与 glibc 版本判断 | 换 Docker/Ubuntu 20.04；或按 `prebuilts_download.sh` 的 glibc 分支处理 |
+| `version GLIBC_2.34/2.35 not found` | 该二进制按更新的 glibc 构建（**多见于老系统**；Arch glibc 新，反而少见） | 先确认报错来自哪个产物；Arch 上出现多半是拿错了预编译包，换 Docker/Ubuntu 20.04 最干净 |
 | Python 版本不满足 | Arch 3.13 | pyenv/conda/AUR python39 |
 | 编译报 `No such file or directory` | 路径过长（Windows 常见，Linux 少见） | 源码放短路径、无空格无中文 |
 
