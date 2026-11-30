@@ -97,7 +97,7 @@ ls /dev/ttyUSB*                 # CH341 内核免驱，通常是 /dev/ttyUSB0
 
 ### 4.2 路径二：microPython 工具链（推荐，可脚本化）
 
-源师兄官方项目页明确写「支持 micropython 编程工具，例如：mu-editor、thonny 等」——这句是官方承诺（⬜）；但 L1 固件是否在 USB 串口上开 REPL，**尚未实测**（🔶）。
+源师兄官方项目页明确写「支持 micropython 编程工具，例如：mu-editor、thonny 等」——这句是官方承诺（⬜）。**L1 固件在 USB 串口上确实开了 REPL**（⬜，2026-11-30 接板实测，见本节末）。
 
 ```bash
 # 用 uv 装，不要 pip（系统 Python 3.14 + PEP 668 会拦）
@@ -106,12 +106,23 @@ uv tool install mpremote
 
 # 接板后
 mpremote connect list            # 列出可见设备
-mpremote connect /dev/ttyUSB0    # 进 REPL，能出现 >>> 即通
+mpremote connect /dev/ttyUSB1    # 进 REPL，能出现 >>> 即通（本机板子这次是 ttyUSB1）
 mpremote fs ls                   # 看设备文件系统
 mpremote run main.py             # 直接跑本地脚本，不落盘
 ```
 
-判据很简单：**`mpremote connect /dev/ttyUSB0` 能进 REPL 就是通，进不去就是固件没开 REPL 通道**，不要改波特率硬试（L0 的固件默认 115200 进 REPL，L1 未知）。
+判据很简单：**能进 REPL 就是通，进不去就是固件没开 REPL 通道**。本机实测（2026-11-30，用 `pyserial` 直连，未装 mpremote 也够用）：
+
+| 项 | 实测值 |
+| --- | --- |
+| 串口 | `/dev/ttyUSB1`，115200 8N1（发 `\r\n` 或 `\x03` 回 `\r\n>>> `） |
+| 固件 | `sys.platform='ws63'`；`MicroPython v1.22.2 on 2024-08-08` |
+| 板卡标识 | `_machine='Generic Open Brother module with WS63V100'` |
+| 文件系统 | 根目录仅 `yuanshixiong_test.txt`（内容 `1`）；`yuanshixiong_test.py` 是 frozen 模块，`import yuanshixiong_test` 会跑起来（asyncio，阻塞 REPL） |
+| 可用模块 | `openbrother`、`ohcode`、`openbrother_py`、`educore`、`edulab`、`sle`、`network`、`machine` 等（`help('modules')`） |
+| 传感器实读 | `ohcode.light().read()` → 29；`ohcode.accelerometer().get_x/y/z()` → 27.34 / 147.94 / -929.68 |
+
+> 💥 **别写死 `/dev/ttyUSB0`**：本机同时插了两只沁恒 CH340/CH341，源师兄这次枚举为 `ttyUSB1`，`ttyUSB0` 无响应。以「哪个口回 `>>>`」为准，或先 `mpremote connect list`。
 
 > 💥 一个已核实的旁证：gitee `Open-Brother/image` 仓里 L0 的历史固件 `PZS_dsx_1.00.20.bin`，README 写"系统重启后默认进入 MicroPython v1.17 的交互界面"。**这是 L0（Hi3861）的行为，不能直接套到 L1**。L1 用的是全新的 microPython 适配，两者不是一套东西。
 
@@ -438,7 +449,7 @@ fbb monitor --chip ws63 --port /dev/ttyUSB0 --baud 115200
 
 | 优先级 | 做什么 | 为什么 |
 | --- | --- | --- |
-| 高 | 接板跑 `mpremote connect`，判定 L1 固件有没有开 REPL | 一句话就能把 L1 层的把握度从 🔶 变成 ⬜，且决定后面所有方案 |
+| ✅ | 接板判定 L1 固件有没有开 REPL | **已实测（2026-11-30）：REPL 通**，见 §4.2 |
 | 高 | Windows 上备一份出厂固件包 | 解锁 L2 层唯一的高危操作 |
 | 中 | 人眼看 `源师兄V1原理图.pdf` 第 3 页，补 KEY-PAD 全表 | README 待补 #8 可以销案 |
 | 中 | 按 §5.7 自建一个源师兄 board asset（先只填引脚与外设清单，不写驱动） | 让工具链认识这块板；后续驱动有个落点 |

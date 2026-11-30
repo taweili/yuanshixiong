@@ -56,7 +56,7 @@
 | 6 | 烧录工具能否烧源师兄官方固件 | 两条链路（`ws63flash` / 海思 `hsflash`）均只验证过 WS63 LiteOS `.fwpkg`；**且无出厂包可回退** | [09](./09-local-environment-setup.md) §8 |
 | 7 | ~~源师兄 BSP 与 NearLink DK 3863 是否一致~~ | ~~未确认~~ **已确认为"不一致，且不存在"**：公开仓 4.1 分支无 WS63 板级，源师兄板级未发布 | [09](./09-local-environment-setup.md) §6 |
 | 8 | 完整引脚图 / 金手指定义 | **部分**：`ws63_hw` 里就有原理图 PDF（KEY-PAD 25 脚）。已读出 3 条（I2C、A/B 键、WS2812），全表需人眼看图 | [09](./09-local-environment-setup.md) §7 |
-| 9 | microPython 库与 API 文档入口 | **缺**。只说"可切换"，没给 API 索引。另：L1 串口是否开 REPL 未实测 | [09](./09-local-environment-setup.md) §4.2 |
+| 9 | microPython 库与 API 文档入口 | REPL **已实测可用**（115200，MicroPython v1.22.2，见 [09](./09-local-environment-setup.md) §4.2）；官方 API 文档入口仍**缺**，但可从 REPL `help('modules')` / `dir(openbrother)` / `help(ohcode.light)` 读出模块与函数清单 | [09](./09-local-environment-setup.md) §4.2 |
 | 10 | IO 扩展板引脚定义、整机功耗 | **缺** | 待补 |
 | 11 | 海思 fbb SDK 的固件能否在源师兄上启动 | **实用结论已明确：不要试**。默认分区表寻址到 ~6 MB，源师兄 Flash 仅 4 MB，地址上就装不进去 | [09](./09-local-environment-setup.md) §8.1、§A.5 |
 
