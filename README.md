@@ -40,3 +40,7 @@
 ## 资源链接
 
 以 [notes/06-resource-links.md](notes/06-resource-links.md) 为**单一来源**（官网、Gitee / GitCode 仓库、官方示例、下载页）。其他文件只引用、不复制。
+
+## License
+
+以 [GNU General Public License v3.0](LICENSE)（GPL-3.0-or-later）发布。
