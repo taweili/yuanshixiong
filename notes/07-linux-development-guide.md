@@ -10,11 +10,14 @@
 | --- | --- | --- | --- |
 | 图形化/Python 编程（OHCode） | ⚠️ 部分支持 | 🔶 | 官方离线版公开下载页只有 Windows / macOS（V1.0.3）；官网称另有麒麟、统信版。在线版 `ide.oh-code.com/v2` 走浏览器 **Web Serial**，Linux Chrome 理论上可用，但官方只验证过 Windows/macOS。 |
 | 固件编译（C / OpenHarmony） | ✅ 官方推荐 | ⬜ | WS63 OpenHarmony SDK 明确要求 **在 Linux 环境解压、编译**；推荐 Ubuntu 18.04 / 20.04（20.04 更佳）。 |
-| 固件烧录（官方） | ❌ 仅 Windows | ⬜ | 源师兄官方"在线烧录"要求 Win7+（推荐 Win10/11），未见 Linux 烧录工具。 |
-| 固件烧录（社区/第三方） | ✅ 可行 | 🔶 | WS63 有社区 Linux 烧录工具 `ws63flash`；格式兼容性未在源师兄实物上验证。 |
-| 串口驱动（CH341） | ✅ 免驱 | ⬜ | Linux 内核自带 `ch341` 驱动，通常自动识别为 `/dev/ttyUSB0`，无需安装官方驱动。 |
+| 固件烧录（源师兄官方工具） | ❌ 仅 Windows | ⬜ | OHCode 在线烧录与 BurnTool 要求 Win7+（推荐 Win10/11）。源师兄的固件出厂恢复也走这条路。 |
+| 固件烧录（海思 fbb 官方链路） | ✅ Linux 原生 | ⬜ | **已实测**：`fbb` 自带 `hsflash`（x86-64 Linux 静态二进制），SDK 目标配置 `flash.backend=hsflash`，官方文档给出 Linux 的 `fbb flash` 步骤。见 [09](./09-local-environment-setup.md) §5.3 |
+| 固件烧录（社区工具） | ✅ 可行 | 🔶 | `ws63flash`；与 fbb 的 `hsflash` 是两条独立链路，格式兼容性均未在源师兄实物上验证。 |
 
-> 一句话：**写 Python/图形化程序可以在 Linux 上试（在线 OHCode）；做固件/二次开发，Linux 是官方主力平台；但官方固件烧录目前只有 Windows，Linux 需要社区工具或虚拟机。**
+> 一句话：**写 Python/图形化程序可以在 Linux 上试（在线 OHCode）；做固件/二次开发，Linux 是官方主力平台；烧录用海思 fbb 链路的 `hsflash` 即可，不必再用虚拟机。但源师兄自己的出厂固件恢复仍然只有 Windows 一条路。**
+>
+> ⚠️ 2026-11 修订：本条旧版写「官方烧录 ❌ 仅 Windows」。这句对**源师兄官方工具（OHCode/BurnTool）**成立，对**海思 fbb 链路不成立**——后者的烧录器是原生 Linux 二进制。两者别混。详见 [09](./09-local-environment-setup.md) §2。
+| 串口驱动（CH341） | ✅ 免驱 | ⬜ | Linux 内核自带 `ch341` 驱动，通常自动识别为 `/dev/ttyUSB0`，无需安装官方驱动。 |
 
 ---
 
@@ -168,6 +171,34 @@ python -m pip install setuptools "kconfiglib>=14.1,<15" "pycparser>=2.21,<3"
 >
 > 以自己编译完终端打印的实际产物路径为准。
 
+### 3.0 首选：走海思 fbb 链路（`fbb flash` + `hsflash`）
+
+这是目前 Linux 上**唯一官方支持**的烧录路径，工具随 `fbb` 一起装好：
+
+```bash
+# 工具位置（fbb 安装后自带，无需单独获取）
+fbb describe | grep hsflash
+#   hsflash : ~/.hs-fbb/tools/hs-flash/<ver>/hsflash     ← x86-64 Linux 静态二进制
+
+# 烧录完整固件（首次）
+fbb flash ws63-liteos-app --port /dev/ttyUSB0 --baud 921600 --manual-reset
+# 终端提示时按一下板子的 RST
+
+# 只烧应用负载
+fbb flash ws63-liteos-app --port /dev/ttyUSB0 --load-only
+
+# 不接板也能看固件包结构
+hsflash parse -f output/ws63/fwpkg/ws63-liteos-app/ws63-liteos-app_all.fwpkg
+```
+
+依据是 SDK 自己的目标配置 `src/build/config/target_config/ws63/ws63.json`：
+
+```json
+"flash": {"backend": "hsflash", "transport": "serial", "chiptype": "WS63", "signalbaud": 921600}
+```
+
+> 💥 但要注意「能烧」与「该烧」是两件事：`_all.fwpkg` 会整片覆盖 flashboot + 分区表。**源师兄的出厂固件没有公开恢复包**，在备份之前不要拿源师兄当实验板。见 [09](./09-local-environment-setup.md) §8。
+
 ### 3.1 确认串口设备
 
 ```bash
@@ -175,11 +206,13 @@ ls /dev/ttyUSB*          # 或拔插对比
 # CH341 通常免驱识别为 /dev/ttyUSB0
 ```
 
-权限：把用户加入 `dialout` 组，避免每次 `sudo`：
+权限：把用户加入串口组，避免每次 `sudo`：
 
 ```bash
-sudo usermod -aG dialout $USER   # 重新登录生效
+sudo usermod -aG uucp $USER   # 重新登录生效（Arch 系；Debian/Ubuntu 系是 dialout）
 ```
+
+> ⚠️ **组名随发行版变**：Arch / Omarchy / Manjaro 的串口设备属 **`uucp`**，本机甚至不存在 `dialout` 组——照抄 `dialout` 会静默新建一个空组、什么也没解决。Debian/Ubuntu 才是 `dialout`。先看一眼实际属主：`ls -l /dev/ttyUSB0`。
 
 ### 3.2 社区烧录工具 ws63flash（WS63 LiteOS fwpkg）
 
@@ -215,23 +248,24 @@ sudo minicom -D /dev/ttyUSB0
 ## 4. Linux 开发流程 Checklist
 
 1. **确定目标**：只是写应用（Python/图形化）→ 方案 A；改固件/二次开发 → 方案 B。
-2. **硬件**：Type-C 连接，确认 `/dev/ttyUSB0`，用户加入 `dialout`。
+2. **硬件**：Type-C 连接，确认 `/dev/ttyUSB0`，用户加入串口组（Arch 系 `uucp`，Debian 系 `dialout`）。
 3. **编程**：浏览器打开 <https://ide.oh-code.com/v2>；或安装 `thonny`/`mu-editor`/`mpremote` 走 microPython。
 4. **固件开发**：Ubuntu 20.04 + 依赖 + Python 3.8 + `hb`（润和 SDK）或 `fbb`（海思 SDK）。
 5. **编译**：`hb set -p ...` → `hb build -f`（或 `fbb` CLI）。
-6. **烧录**：Linux 用 `ws63flash`；官方源师兄固件可用 Windows 虚拟机/双系统，或 WSL2（海思官方 fbb_ws63 支持 WSL+Ubuntu22.04 编译及烧录）。
-7. **调试**：`minicom` 看串口日志；OHCode 内置串口控制台（Windows 离线版）。
+6. **烧录**：先试 `fbb flash`（官方链路，Linux 原生 `hsflash`，见 §3.0）；再不行才退回社区 `ws63flash`。**源师兄自己的出厂固件恢复**仍只能用 Windows 虚拟机/双系统或官方客服渠道。
+7. **调试**：`minicom` 或 `fbb monitor` 看串口日志；OHCode 内置串口控制台（Windows 离线版）。
 
 ---
 
 ## 5. 坑与注意事项
 
-- **官方固件烧录仅 Windows**：Linux 上要么用社区 `ws63flash`（WS63 LiteOS 格式），要么虚拟机/双系统。源师兄"变砖"恢复也依赖官方 Windows 流程。
-- **SDK 未完全公开**：润和 WS63 OpenHarmony SDK 需联系客服获取；源师兄板级支持包（BSP）不一定与 NearLink DK 完全一致，需向润和确认。
-- **OpenHarmony 版本差异**：源师兄标称 4.1，WS63 星闪 SDK 基于 5.0/5.1，例程与 API 可能有差异。
-- **Python 版本锁定 3.8**（润和 SDK），新版 SDK 要求 Python ≥ 3.8，建议 venv 隔离。
-- **路径不要有中文和空格**；SDK 体积大（解压后约 9GB），预留 ≥ 40GB 空间。
-- **CH341 驱动**：Linux 内核自带，一般无需安装；若识别异常，检查 `dialout` 权限或换数据线。
+- **"官方烧录仅 Windows"要拆开看**：源师兄的 OHCode 在线烧录与 BurnTool 确实只有 Windows，**恢复出厂也走这条**；但海思 fbb 链路的烧录器 `hsflash` 本身就是 Linux 二进制，`fbb flash` 在 Linux 上是一等公民。两者不是一回事，别因为前者就以为 Linux 不能烧。
+- **能烧 ≠ 该烧**：`_all.fwpkg` 整片覆盖分区表。源师兄无公开恢复包，备份前不要拿实物板实验（[09](./09-local-environment-setup.md) §8）。
+- **SDK 未完全公开**：润和 WS63 OpenHarmony SDK 需联系客服获取；源师兄板级支持包（BSP）**经实测不在任何公开仓里**（[09](./09-local-environment-setup.md) §6），必须索取。
+- **OpenHarmony 版本差异**：源师兄标称 4.1，WS63 星闪 SDK 基于 5.0/5.1，例程与 API 可能有差异。公开 fork 的 4.1 分支里甚至还没有 WS63 板级。
+- **Python 版本只对 `hb` 路线是硬约束**：润和 OH-SDK + `hb` 需要 Python 3.8；海思 `fbb` 自带构建 venv（实测 3.12），与系统 Python 无关，不受 PEP 668 影响。
+- **路径不要有中文和空格**；润和 SDK 解压后约 9GB，预留 ≥ 40GB 空间；海思 fbb SDK 实测 1.5GB，另算。
+- **CH341 驱动**：Linux 内核自带，一般无需安装；若识别异常，检查串口组权限（`ls -l /dev/ttyUSB0`）或换数据线。
 - **WSL2 备选**：若在原生 Linux 上遇到工具链问题，可用 WSL + Ubuntu 22.04，海思官方明确支持 WSL 编译及烧录。
 
 ---

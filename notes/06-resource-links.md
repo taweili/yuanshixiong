@@ -16,16 +16,21 @@
 
 ## 开源仓库
 
+> ⚠️ **slug 已按 2026-11 实际核对改正**：以下链接均可直接访问。旧版本本文写作 `ws63_device_soc_hisilicon` 等带 `ws63_` 前缀的名字，与实际仓库名不符，访问会 404。
+
 | 平台 | 链接 | 说明 |
 | --- | --- | --- |
-| Gitee 组织 | https://gitee.com/Open-Brother | 源师兄开源组织 |
-| 硬件资料 | https://gitee.com/Open-Brother/ws63_hw | ws63 平台原理图 + PCB layout 文档 |
-| OpenHarmony 系统 | https://gitee.com/Open-Brother/OH4OB | 源师兄使用的 OpenHarmony 系统 |
-| ws63_device_soc_hisilicon | https://gitee.com/Open-Brother/ws63_device_soc_hisilicon | fork 自 OpenHarmony |
-| ws63_vendor_hihope | https://gitee.com/Open-Brother/ws63_vendor_hihope | fork |
-| ws63_device_board_hihope | https://gitee.com/Open-Brother/ws63_device_board_hihope | fork |
-| ws63_hiviewdfx_hiview_lite | https://gitee.com/Open-Brother/ws63_hiviewdfx_hiview_lite | DFX-MCU 基础组件 |
-| GitCode 项目 | https://gitcode.com/yuanshixiong | 开放原子开源基金会孵化 |
+| Gitee 组织 | https://gitee.com/Open-Brother | 源师兄开源组织（实际只有 6 个仓） |
+| 硬件资料 | https://gitee.com/Open-Brother/ws63_hw | 原理图 PDF + PCB layout（`v1.0`） |
+| OpenHarmony 系统 | https://gitee.com/Open-Brother/oh4ob | 源师兄使用的 OpenHarmony 系统（L0/Hi3861，小写 slug） |
+| device_soc_hisilicon | https://gitee.com/Open-Brother/device_soc_hisilicon | fork 自 OpenHarmony，无 `ws63_` 前缀 |
+| vendor_hihope | https://gitee.com/Open-Brother/vendor_hihope | fork，无前缀 |
+| device_board_hihope | https://gitee.com/Open-Brother/device_board_hihope | fork，无前缀 |
+| hiviewdfx_hiview_lite | https://gitee.com/Open-Brother/hiviewdfx_hiview_lite | DFX-MCU 基础组件 |
+| 历史固件 | https://gitee.com/Open-Brother/image | **仅 L0**（`PZS_dsx_*.bin`），无 L1 固件 |
+| GitCode 项目 | https://gitcode.com/yuanshixiong | 开放原子开源基金会孵化；README 含 L1 参数与编程工具说明 |
+
+> 关于这四个 fork 能不能拼出源师兄 L1 固件，实测结论见 [09](./09-local-environment-setup.md) §6：**4.1 分支里没有 WS63 板级，拼不出来**。
 
 ## 官方示例代码
 

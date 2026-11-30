@@ -232,7 +232,7 @@ sudo pacman -S chromium        # 或 google-chrome（官方仓库）
 
 浏览器打开 <https://ide.oh-code.com/v2>，点"下载到大师兄"→"快速连接"选串口。基于 **Web Serial API**，Chromium 在 Arch 上支持。
 
-- 用户加入串口组：`sudo usermod -aG dialout $USER`（重新登录）。
+- 用户加入串口组：`sudo usermod -aG uucp $USER`（重新登录）。**Arch 系是 `uucp`，不是 `dialout`**，见 §4.2。
 - 设备：`ls /dev/ttyUSB*`（CH341 内核免驱）。
 - 若浏览器看不到端口，确认网站已获授权、`chrome://device-log` 有无报错。
 
@@ -290,16 +290,34 @@ sudo ws63flash -b921600 --flash /dev/ttyUSB0 \
   ./out/nearlink_dk_3863/nearlink_dk_3863/ws63-liteos-app/ws63-liteos-app_load_only.fwpkg
 ```
 
-> 仅适用于 WS63 的 `.fwpkg`（LiteOS app）。源师兄官方固件官方只提供 Windows 在线烧录；Linux 下要么用 ws63flash 试，要么虚拟机/双系统跑官方工具。
+> 仅适用于 WS63 的 `.fwpkg`（LiteOS app）。**更省事的是海思 fbb 自带的 `fbb flash`**（原生 Linux `hsflash`，见 §4.3）。源师兄官方固件仍只提供 Windows 在线烧录。
 
 ### 4.2 串口权限
 
 ```bash
-sudo usermod -aG dialout $USER   # 重新登录
-# 若仍无权限，检查 udev：CH341 一般自动创建 /dev/ttyUSB0
+sudo usermod -aG uucp $USER      # 重新登录。Arch 系串口属 uucp
+# 若仍无权限，检查 udev：CH341 一般自动创建 /dev/ttyUSB0，属主 root:uucp
+ls -l /dev/ttyUSB0
 ```
 
-### 4.3 官方 BurnTool / OHCode 烧录
+> 💥 **别照抄 Ubuntu 教程的 `dialout`**。Arch/Omarchy/Manjaro 上 `dialout` 组默认不存在，`usermod -aG dialout` 会静默创建一个空组并把人加进去，串口权限一点没变——报错还看不出来。判断方法就是看 `ls -l /dev/ttyUSB0` 的组名列。
+>
+> 附带一条：`uucp` 组的成员资格还会影响 `adb`、部分调试器；本机 `david` 已在 `uucp`、`adbusers` 内，插上板子即可用，无需任何操作。
+
+### 4.3 官方烧录链路（海思 fbb）：Arch 上可用
+
+这一条是 2026-11 实测补充，旧版本文没有：
+
+```bash
+# fbb 装好后自带 hsflash，是 x86-64 Linux 静态二进制，不需要 musl、不需要 AUR
+fbb describe | grep hsflash
+fbb flash ws63-liteos-app --port /dev/ttyUSB0 --baud 921600 --manual-reset
+fbb monitor --chip ws63 --port /dev/ttyUSB0 --baud 115200
+```
+
+因此 §4.1 的 AUR `ws63flash-git`（要 `musl` 编 C）在本机**已经没必要**——除非遇到 fbb 烧不进去的情况，再拿它当备选。
+
+### 4.4 官方 BurnTool / OHCode 烧录
 
 官方 BurnTool（Windows）与 OHCode 在线烧录（Windows 验证）在 Arch 原生不可用。备选：
 
@@ -315,13 +333,20 @@ sudo usermod -aG dialout $USER   # 重新登录
 # ---- 一次性环境 ----
 sudo pacman -S --needed base-devel git git-lfs cmake ninja gn scons ccache libusb minicom picocom
 sudo pacman -S pyenv && pyenv install 3.9 && pyenv virtualenv 3.9 ws63
-sudo usermod -aG dialout $USER
+sudo usermod -aG uucp $USER      # Arch 系；Ubuntu 系才是 dialout
 
-# ---- 烧录 ----
+# ---- 烧录（首选：海思 fbb 官方链路，Linux 原生）----
+fbb flash ws63-liteos-app --port /dev/ttyUSB0 --baud 921600 --manual-reset
+fbb monitor --chip ws63 --port /dev/ttyUSB0 --baud 115200
+
+# ---- 烧录（备选：社区 ws63flash，AUR）----
 paru -S ws63flash-git
 sudo ws63flash -b921600 --flash /dev/ttyUSB0 <xxx_all.fwpkg>
 
-# ---- 编译（容器路线，最稳）----
+# ---- 编译（最省事：海思 fbb CLI，无需容器、无需 pyenv）----
+fbb sdk install ws63 && fbb build ws63-liteos-app
+
+# ---- 编译（润和 OH-SDK + hb 时，才需要 Ubuntu 容器）----
 sudo pacman -S distrobox
 distrobox create --name ws63 --image ubuntu:20.04
 distrobox enter ws63
@@ -329,8 +354,10 @@ distrobox enter ws63
 
 # ---- 编程 ----
 sudo pacman -S chromium           # 在线 OHCode
-paru -S thonny mpremote           # microPython（均不在官方仓库：thonny 走 AUR / mpremote 用 pipx）
+uv tool install mpremote          # microPython（pipx 亦可；thonny 走 AUR）
 ```
+
+> 本机（Omarchy 4.5）的实际状态与哪些步骤可以跳过，见 [09](./09-local-environment-setup.md) §1、§5。**docker/distrobox/pyenv/python3.8 在这台机器上都不需要装**——fbb 自带工具链和 venv。
 
 ---
 
@@ -339,12 +366,17 @@ paru -S thonny mpremote           # microPython（均不在官方仓库：thonny
 | 你的目标 | 推荐方案 | 把握度 |
 | --- | --- | --- |
 | 只是写 Python/图形化程序 | Arch 原生：Chromium 在线 OHCode + `mpremote`/`thonny` | 🔶 |
-| 编译 WS63 固件、要稳定 | **Distrobox/Docker Ubuntu 20.04** | ⬜ |
-| 编译固件、想原生 Arch | pyenv/conda py39 + 官方 prebuilts 工具链（准备踩 glibc/Python 坑） | 🔶 |
-| 烧录 WS63 `.fwpkg` | Arch 原生 `ws63flash-git`（AUR） | ⬜ |
-| 烧录源师兄官方固件 | Windows 虚拟机/双系统（官方工具） | ⬜ |
+| 编译 WS63 固件 | **海思 `fbb` CLI（原生 Arch，实测通过）** | ⬜ |
+| 编译 WS63 固件、要 Ubuntu 原味工具链 | Distrobox/Docker Ubuntu 20.04 | ⬜ |
+| 编译润和 OH-SDK（`hb` 路线） | Distrobox Ubuntu 20.04（需要 Python 3.8） | ⬜ |
+| 编译固件、想原生 Arch 跑 `hb` | pyenv/conda py39 + 官方 prebuilts 工具链（准备踩 Python 坑） | 🔶 |
+| 烧录 WS63 `.fwpkg` | **`fbb flash`（自带 Linux 原生 `hsflash`）**，备选 AUR `ws63flash-git` | ⬜ |
+| 烧录/恢复源师兄官方固件 | Windows 虚拟机/双系统（官方工具）——**无 Linux 路径** | ⬜ |
+| 编译源师兄自己的固件 | **无方案**：BSP 未公开（见 09 §6） | ⬜ |
 
-> 把握度：⬜ 已核实 / 可复现；🔶 待实测。`ws63flash` 的行是按 WS63 LiteOS 固件核实的，**能否烧源师兄官方 OpenHarmony 固件仍待验证**。
+> 把握度：⬜ 已核实 / 可复现；🔶 待实测。
+> 2026-11 修订：本表旧版把「Distrobox Ubuntu」当作编译 WS63 的首选，是因为不知道 `fbb` 自带完整工具链。实测后 fbb 原生路线更短——没有 Python 3.8、没有 PEP 668、没有容器。容器路线现在只为**润和 OH-SDK（`hb`）**保留。
+> `ws63flash` 与 `hsflash` 的行都是按 WS63 LiteOS 固件核实的，**能否烧源师兄官方 OpenHarmony 固件仍待验证**。
 
 ---
 
