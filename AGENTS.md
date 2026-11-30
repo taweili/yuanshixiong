@@ -30,6 +30,8 @@
 - 板子插上后是**沁恒 CH340/CH341**，枚举为 `/dev/ttyUSB*`；**端口号会变**（本机同时插了两只，板子这次是 `/dev/ttyUSB1`）。别写死，用「哪个口回 `>>>`」判断，或 `mpremote connect list`。
 - REPL：115200 8N1，发 `\r\n` 或 `\x03` 回 `>>>`。固件 `MicroPython v1.22.2`，`sys.platform='ws63'`。
 - 可用模块：`openbrother`、`ohcode`、`machine`、`network`、`sle` 等；传感器实读通过（`ohcode.light()`、`ohcode.accelerometer()`）。
+- **板载外设 API 已实测整理在 [`notes/09`](notes/09-local-environment-setup.md) §4.4**（传感器、OLED、RGB、蜂鸣器）。写示例时以它为准。
+- 💥 `ohcode.oled.show_by_line(text, line)` 参数顺序是**文本在前、行号在后**；写反会报 `TypeError`。
 - 探测保持**只读**即可。
 
 ## 红线（不要做）

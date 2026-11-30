@@ -130,6 +130,27 @@ mpremote run main.py             # 直接跑本地脚本，不落盘
 
 Arch 系串口设备属 `uucp` 组，`david` 已在内。07/08 里的 `usermod -aG dialout` 在本机是无效操作（见 §2 #1）。
 
+### 4.4 板载传感器与外设 API（实测）
+
+`help()` / `dir()` 能读出模块和类，但**没有官方 API 文档**（README 待核实 #9）。下面是本机实测确认的调用方式（⬜）：
+
+| 外设 | 类 / 方法 | 说明 |
+| --- | --- | --- |
+| 六轴 IMU（SC7112） | `ohcode.accelerometer()` | `get_x()` / `get_y()` / `get_z()`；方向 `left/right/up/down/forward/backward/logo_up/logo_down()`；`shake()`。芯片级 `ohcode.sc7112.get_value(axis)`（要传轴） |
+| 地磁 / 指南针（MMC5983M） | `ohcode.compass()` | `get_x()` / `get_y()` / `get_z()`；`heading()`；`adjust()` |
+| 光感 + 接近（LTR553） | `ohcode.light()` | `read()` 环境光；`read_dis()` 距离 |
+| 麦克风 | `ohcode.mic()` | `value()` |
+| 按钮 A/B | `ohcode.switch()` | `value()`；`callback()` |
+| OLED（SSD1306） | `ohcode.oled` | `clear()`；`show_by_line(text, line)`；`show(text)`；`flush()` |
+| RGB ×3（WS2812） | `ohcode.neopixel` | `fill()`；`clear()`；`write()`；下标赋值 |
+| 蜂鸣器 | `ohcode.beep` | 见 `help(ohcode.beep)` |
+
+实读样例（2026-11-30）：`accelerometer` → `31.25, 135.98, -930.9`；`compass` → `-226.0, -43.75, 29.0`；`light().read()` → `42`、`read_dis()` → `0`；`mic().value()` → `6`。
+
+> 💥 `ohcode.oled.show_by_line` 的参数顺序是 **（文本, 行号）**；写成 `(行号, 文本)` 会报 `TypeError: can't convert str to int`。
+>
+> `openbrother` 模块里的 `mfrc522` / `ultrasonic` / `pirsensor` / `ds18b20` / `hx711` / `bmp280` 等是 **IO 扩展板的外接模块驱动**，不是板载传感器。
+
 ---
 
 ## 5. L2：WS63 平台开发（本机已通，实测记录）

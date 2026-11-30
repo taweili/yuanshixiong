@@ -30,6 +30,7 @@
 | [07-linux-development-guide.md](./07-linux-development-guide.md) | 推断 | 在 Linux 上编程/编译/烧录的完整方案、命令与坑 |
 | [08-archlinux-environment-setup.md](./08-archlinux-environment-setup.md) | 推断 | Arch 专用：Docker/Distrobox 与原生环境、Python 3.8/3.9、烧录 |
 | [09-local-environment-setup.md](./09-local-environment-setup.md) | **实测** | 本机（Omarchy 4.5）实测基线、三层路线取舍、源师兄固件为何编不出来、烧录风险 |
+| [examples/](./examples/) | 示例 | 跑在板载 microPython 上的示例代码（`01_hello_world.py` 起） |
 
 > 07–08 是转述，**09 是实测**。三者冲突时以 09 为准；09 §2 列了全部五处出入。
 
@@ -56,7 +57,7 @@
 | 6 | 烧录工具能否烧源师兄官方固件 | 两条链路（`ws63flash` / 海思 `hsflash`）均只验证过 WS63 LiteOS `.fwpkg`；**且无出厂包可回退** | [09](./09-local-environment-setup.md) §8 |
 | 7 | ~~源师兄 BSP 与 NearLink DK 3863 是否一致~~ | ~~未确认~~ **已确认为"不一致，且不存在"**：公开仓 4.1 分支无 WS63 板级，源师兄板级未发布 | [09](./09-local-environment-setup.md) §6 |
 | 8 | 完整引脚图 / 金手指定义 | **部分**：`ws63_hw` 里就有原理图 PDF（KEY-PAD 25 脚）。已读出 3 条（I2C、A/B 键、WS2812），全表需人眼看图 | [09](./09-local-environment-setup.md) §7 |
-| 9 | microPython 库与 API 文档入口 | REPL **已实测可用**（115200，MicroPython v1.22.2，见 [09](./09-local-environment-setup.md) §4.2）；官方 API 文档入口仍**缺**，但可从 REPL `help('modules')` / `dir(openbrother)` / `help(ohcode.light)` 读出模块与函数清单 | [09](./09-local-environment-setup.md) §4.2 |
+| 9 | microPython 库与 API 文档入口 | REPL **已实测可用**（115200，MicroPython v1.22.2）；官方 API 文档入口仍**缺**，但已用 `help()` / `dir()` 实测出板载外设调用清单 | [09](./09-local-environment-setup.md) §4.2、§4.4 |
 | 10 | IO 扩展板引脚定义、整机功耗 | **缺** | 待补 |
 | 11 | 海思 fbb SDK 的固件能否在源师兄上启动 | **实用结论已明确：不要试**。默认分区表寻址到 ~6 MB，源师兄 Flash 仅 4 MB，地址上就装不进去 | [09](./09-local-environment-setup.md) §8.1、§A.5 |
 
