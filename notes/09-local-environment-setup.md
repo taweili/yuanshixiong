@@ -136,11 +136,11 @@ Arch 系串口设备属 `uucp` 组，`david` 已在内。07/08 里的 `usermod -
 
 | 外设 | 类 / 方法 | 说明 |
 | --- | --- | --- |
-| 六轴 IMU（SC7112） | `ohcode.accelerometer()` | `get_x()` / `get_y()` / `get_z()`；方向 `left/right/up/down/forward/backward/logo_up/logo_down()`；`shake()`。芯片级 `ohcode.sc7112.get_value(axis)`（要传轴） |
+| 六轴 IMU（SC7112） | `ohcode.accelerometer()` | `get_value()` → 6 元组 `(ax, ay, az, gx, gy, gz)`（加速度 + 陀螺仪）；也可 `get_x()` / `get_y()` / `get_z()` 只取加速度；方向 `left/right/up/down/forward/backward/logo_up/logo_down()`；`shake()` |
 | 地磁 / 指南针（MMC5983M） | `ohcode.compass()` | `get_x()` / `get_y()` / `get_z()`；`heading()`；`adjust()` |
 | 光感 + 接近（LTR553） | `ohcode.light()` | `read()` 环境光；`read_dis()` 距离 |
 | 麦克风 | `ohcode.mic()` | `value()` |
-| 按钮 A/B | `ohcode.switch()` | `value()`；`callback()` |
+| 按钮 A/B | `ohcode.button(1/2)` | `is_pressed()`。**1/2 是按键索引，不是引脚**（传 pin 号会报 `invalid switch index`）。另有 `ohcode.switch(1/2).value()` |
 | OLED（SSD1306） | `ohcode.oled` | `clear()`；`show_by_line(text, line)`；`show(text)`；`flush()` |
 | RGB ×3（WS2812） | `ohcode.neopixel` | `fill()`；`clear()`；`write()`；下标赋值 |
 | 蜂鸣器 | `ohcode.beep` | 见 `help(ohcode.beep)` |
@@ -150,6 +150,8 @@ Arch 系串口设备属 `uucp` 组，`david` 已在内。07/08 里的 `usermod -
 > 💥 `ohcode.oled.show_by_line` 的参数顺序是 **（文本, 行号）**；写成 `(行号, 文本)` 会报 `TypeError: can't convert str to int`。
 >
 > `openbrother` 模块里的 `mfrc522` / `ultrasonic` / `pirsensor` / `ds18b20` / `hx711` / `bmp280` 等是 **IO 扩展板的外接模块驱动**，不是板载传感器。
+>
+> 完整用例见 [examples/02_sensor_dashboard.py](../../examples/02_sensor_dashboard.py)（轮播显示全部传感器，A 翻页 / B 暂停）。
 
 ---
 

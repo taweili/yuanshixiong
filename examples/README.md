@@ -5,6 +5,7 @@
 | 文件 | 说明 |
 | --- | --- |
 | [01_hello_world.py](./01_hello_world.py) | 串口打印一行字 + OLED 第一行显示 `Hello, World!` |
+| [02_sensor_dashboard.py](./02_sensor_dashboard.py) | 轮播显示全部传感器（IMU / 指南针 / 光感 / 麦克风 / 按键）；A 键翻页、B 键暂停 |
 
 ## 运行
 
