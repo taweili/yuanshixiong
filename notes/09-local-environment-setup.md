@@ -53,7 +53,7 @@
 
 | # | 07 / 08 的写法 | 实测结果 | 处理 |
 | --- | --- | --- | --- |
-| 1 | 08 §4.2、07 §3.1：`sudo usermod -aG dialout $USER` | **Arch 上没有 `dialout` 组**，串口设备属 `uucp`。本机 `david` 已在 `uucp`。这条命令会静默创建一个新组、什么也没解决 | 已改 08 |
+| 1 | 08 §4.2、07 §3.1：`sudo usermod -aG dialout $USER` | **Arch 上没有 `dialout` 组**，串口设备属 `uucp`。本机 `david` 已在 `uucp`。这条命令会静默创建一个新组、什么也没解决 | 已改 07 §3.1、08 §4.2 |
 | 2 | 07 §0：固件烧录「官方 ❌ 仅 Windows」 | 对 **OHCode 在线烧录 / BurnTool.exe** 成立；对**海思 fbb 路线不成立**。`hsflash` 是原生 Linux 二进制，SDK 目标配置里 `flash.backend = hsflash` | 已改 07 §0、§3 |
 | 3 | 07 §2.3：「Python 3.8 设为默认」是硬门槛 | 只属于**润和 OH-SDK + `hb`** 路线。fbb 路线用自带 venv（3.12.10），与系统 Python 无关 | 已加限定 |
 | 4 | 08 §2.1：`kconfiglib` 官方仓库没有，要在 venv 里 pip 装 | fbb 的构建 venv 已内置 kconfiglib / numpy / opencv / Pillow / pyserial | 已加注 |
@@ -151,7 +151,7 @@ Arch 系串口设备属 `uucp` 组，`david` 已在内。07/08 里的 `usermod -
 >
 > `openbrother` 模块里的 `mfrc522` / `ultrasonic` / `pirsensor` / `ds18b20` / `hx711` / `bmp280` 等是 **IO 扩展板的外接模块驱动**，不是板载传感器。
 >
-> 完整用例见 [examples/02_sensor_dashboard.py](../../examples/02_sensor_dashboard.py)（轮播显示全部传感器，A 翻页 / B 暂停）。
+> 完整用例见 [examples/02_sensor_dashboard.py](../examples/02_sensor_dashboard.py)（轮播显示全部传感器，A 翻页 / B 暂停）。
 
 ---
 
@@ -448,7 +448,7 @@ fbb doctor && fbb describe
 # ---------- L1：写程序（接板后） ----------
 ls /dev/ttyUSB*
 uv tool install mpremote
-mpremote connect /dev/ttyUSB0        # 能进 REPL 即通
+mpremote connect /dev/ttyUSB0        # 端口号会变，以能进 REPL 的口为准
 # 或浏览器 https://ide.oh-code.com/v2 （chromium 已装）
 
 # ---------- L2：编译 / 查看产物 ----------

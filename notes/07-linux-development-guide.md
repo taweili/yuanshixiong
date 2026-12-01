@@ -13,11 +13,11 @@
 | 固件烧录（源师兄官方工具） | ❌ 仅 Windows | ⬜ | OHCode 在线烧录与 BurnTool 要求 Win7+（推荐 Win10/11）。源师兄的固件出厂恢复也走这条路。 |
 | 固件烧录（海思 fbb 官方链路） | ✅ Linux 原生 | ⬜ | **已实测**：`fbb` 自带 `hsflash`（x86-64 Linux 静态二进制），SDK 目标配置 `flash.backend=hsflash`，官方文档给出 Linux 的 `fbb flash` 步骤。见 [09](./09-local-environment-setup.md) §5.3 |
 | 固件烧录（社区工具） | ✅ 可行 | 🔶 | `ws63flash`；与 fbb 的 `hsflash` 是两条独立链路，格式兼容性均未在源师兄实物上验证。 |
+| 串口驱动（CH341） | ✅ 免驱 | ⬜ | Linux 内核自带 `ch341` 驱动，通常自动识别为 `/dev/ttyUSB*`，无需安装官方驱动。 |
 
 > 一句话：**写 Python/图形化程序可以在 Linux 上试（在线 OHCode）；做固件/二次开发，Linux 是官方主力平台；烧录用海思 fbb 链路的 `hsflash` 即可，不必再用虚拟机。但源师兄自己的出厂固件恢复仍然只有 Windows 一条路。**
 >
 > ⚠️ 2026-11 修订：本条旧版写「官方烧录 ❌ 仅 Windows」。这句对**源师兄官方工具（OHCode/BurnTool）**成立，对**海思 fbb 链路不成立**——后者的烧录器是原生 Linux 二进制。两者别混。详见 [09](./09-local-environment-setup.md) §2。
-| 串口驱动（CH341） | ✅ 免驱 | ⬜ | Linux 内核自带 `ch341` 驱动，通常自动识别为 `/dev/ttyUSB0`，无需安装官方驱动。 |
 
 ---
 
@@ -28,7 +28,7 @@
 打开 <https://ide.oh-code.com/v2>（推荐 Chrome / Edge），点击左下角"下载到大师兄 / 将程序下载到源师兄"，选择串口连接。该方式基于浏览器 **Web Serial API**：
 
 - Chrome/Edge 在 Linux 上支持 Web Serial，通常可用；
-- 若系统未识别串口，检查用户是否在 `dialout` 组：`sudo usermod -aG dialout $USER`（重新登录生效）；
+- 若系统未识别串口，先看设备属组（`ls -l /dev/ttyUSB*`），再把用户加进该组：Arch 系是 `uucp`（`sudo usermod -aG uucp $USER`），Debian/Ubuntu 系是 `dialout`（`sudo usermod -aG dialout $USER`），重新登录生效；
 - 设备一般为 `/dev/ttyUSB0`（CH341），可用 `ls /dev/ttyUSB*` 或拔插对比确认。
 
 ### 1.2 离线版（国产系统）
@@ -45,7 +45,7 @@
 - 用 `mpremote` 或 `ampy` 上传 `.py`；
 - 也可用 OpenHarmony 原生 microPython（OHCode 即基于此）。
 
-> 注意：具体驱动/固件是否开放 microPython REPL 串口，需按实际固件版本实测（本资料未记录确切版本号）。可用 `mpremote connect /dev/ttyUSB0` 直接试，能进 REPL 即通。
+> 注意：具体驱动/固件是否开放 microPython REPL 串口，需按实际固件版本实测。可用 `mpremote connect list` 列设备，再 `mpremote connect /dev/ttyUSB0` 直接试，能进 REPL 即通（实测记录见 [09](./09-local-environment-setup.md) §4.2）。
 
 ---
 
@@ -212,7 +212,7 @@ ls /dev/ttyUSB*          # 或拔插对比
 sudo usermod -aG uucp $USER   # 重新登录生效（Arch 系；Debian/Ubuntu 系是 dialout）
 ```
 
-> ⚠️ **组名随发行版变**：Arch / Omarchy / Manjaro 的串口设备属 **`uucp`**，本机甚至不存在 `dialout` 组——照抄 `dialout` 会静默新建一个空组、什么也没解决。Debian/Ubuntu 才是 `dialout`。先看一眼实际属主：`ls -l /dev/ttyUSB0`。
+> ⚠️ **组名随发行版变**：Arch / Omarchy / Manjaro 的串口设备属 **`uucp`**，多数 Arch 系系统甚至不存在 `dialout` 组——照抄 `dialout` 会静默新建一个空组、什么也没解决。Debian/Ubuntu 才是 `dialout`。先看一眼实际属主：`ls -l /dev/ttyUSB0`。
 
 ### 3.2 社区烧录工具 ws63flash（WS63 LiteOS fwpkg）
 
@@ -237,9 +237,16 @@ sudo ws63flash -b921600 --flash /dev/ttyUSB0 \
 ### 3.3 串口调试
 
 ```bash
+# Debian / Ubuntu
 sudo apt install minicom
 sudo minicom -D /dev/ttyUSB0
+
+# Arch 系
+sudo pacman -S minicom
+sudo minicom -D /dev/ttyUSB0
 ```
+
+也可以直接用 `fbb monitor`（见 §3.0），不必额外装终端。
 
 常用键：`Ctrl+A; Z` 菜单，`Ctrl+A; C` 清屏，`Ctrl+A; X` 退出，`Ctrl+A; S` 发送文件。
 
@@ -248,7 +255,7 @@ sudo minicom -D /dev/ttyUSB0
 ## 4. Linux 开发流程 Checklist
 
 1. **确定目标**：只是写应用（Python/图形化）→ 方案 A；改固件/二次开发 → 方案 B。
-2. **硬件**：Type-C 连接，确认 `/dev/ttyUSB0`，用户加入串口组（Arch 系 `uucp`，Debian 系 `dialout`）。
+2. **硬件**：Type-C 连接，确认 `/dev/ttyUSB*`，用户加入串口组（Arch 系 `uucp`，Debian 系 `dialout`）。
 3. **编程**：浏览器打开 <https://ide.oh-code.com/v2>；或安装 `thonny`/`mu-editor`/`mpremote` 走 microPython。
 4. **固件开发**：Ubuntu 20.04 + 依赖 + Python 3.8 + `hb`（润和 SDK）或 `fbb`（海思 SDK）。
 5. **编译**：`hb set -p ...` → `hb build -f`（或 `fbb` CLI）。

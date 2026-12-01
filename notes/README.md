@@ -2,16 +2,16 @@
 
 研究对象：**源师兄（信创版 / L1）** 青少年编程教育开发板，由润和软件（HopeRun，hoperun.com）推出。
 
-> **整理时间**：2026-11-14；官方页面核对时间同此。
+> **整理时间**：2026-11-14；**最近更新**：2026-11-30。官方页面核对时间同整理时间。
 > **资料主要来源**：hoperun.com 产品页、源师兄官网 w2.oh-code.com、Gitee Open-Brother 开源组织、GitCode 项目页、海思 / 润和 WS63 SDK 文档、社区实践。
 
-## 阅读前必看：本套资料分两类，可信度不同
+## 阅读前必看：本套资料分三类，可信度不同
 
 | 类别 | 文件 | 性质 | 使用建议 |
 | --- | --- | --- | --- |
 | **官方摘录** | 01–06 | 照录官方页面，可逐条回查 | 可直接当事实引用。官方页面之间自相矛盾处，已就地加注说明 |
 | **工程推断** | 07–08 | 官方文档 + 社区实践 + 本人推断混合；命令多转述自他处文档 | **执行前先看 ⬜ / 🔶 标记**，🔶 的条目按"待验证"对待 |
-| **本机实测** | 09 | 在 `omarchy-titan` 上真跑过的结果 | 可直接信；但这台机器的状态，换机器需重测 |
+| **实测** | 09 | 在 Arch 系 Linux 上真跑过的结果 | 可直接信；换机器需重测 |
 
 标记约定：⬜ 已核实（有出处或实测）｜🔶 待实测 / 待确认｜💥 已知陷阱
 
@@ -29,8 +29,8 @@
 | [06-resource-links.md](./06-resource-links.md) | 摘录 | 官网、开源仓库、下载、社区入口（**链接的单一来源**） |
 | [07-linux-development-guide.md](./07-linux-development-guide.md) | 推断 | 在 Linux 上编程/编译/烧录的完整方案、命令与坑 |
 | [08-archlinux-environment-setup.md](./08-archlinux-environment-setup.md) | 推断 | Arch 专用：Docker/Distrobox 与原生环境、Python 3.8/3.9、烧录 |
-| [09-local-environment-setup.md](./09-local-environment-setup.md) | **实测** | 本机（Omarchy 4.5）实测基线、三层路线取舍、源师兄固件为何编不出来、烧录风险 |
-| [examples/](./examples/) | 示例 | 跑在板载 microPython 上的示例代码（`01_hello_world.py` 起） |
+| [09-local-environment-setup.md](./09-local-environment-setup.md) | **实测** | Arch 系 Linux 实测基线、三层路线取舍、源师兄固件为何编不出来、烧录风险 |
+| [examples/](../examples/) | 示例 | 跑在板载 microPython 上的示例代码（`01_hello_world.py` 起） |
 
 > 07–08 是转述，**09 是实测**。三者冲突时以 09 为准；09 §2 列了全部五处出入。
 
@@ -67,6 +67,7 @@
 - **官方示例链接**：[03](./03-features-and-examples.md) 正文 ＋ [06](./06-resource-links.md)，以 06 为准
 - **I2C / 串口 / GPIO 引脚号**：[02](./02-hardware-specifications.md) 接口资源表 ＋ [04](./04-pinout-and-notes.md)，以 04 为准（原理图见 09 §7）
 - **"官方烧录仅 Windows"**：[07](./07-linux-development-guide.md) §0 表 ＋ §5 ＋ [08](./08-archlinux-environment-setup.md) §4.4。**注意要拆成两句**：源师兄官方工具（OHCode/BurnTool）确实只有 Windows；海思 fbb 链路的 `hsflash` 是 Linux 原生。见 [09](./09-local-environment-setup.md) §2
-- **串口用户组**：[07](./07-linux-development-guide.md) §3.1 ＋ [08](./08-archlinux-environment-setup.md) §4.2。Debian 系 `dialout`、Arch 系 `uucp`，别写成一个
+- **串口用户组**：[07](./07-linux-development-guide.md) §1.1、§3.1 ＋ [08](./08-archlinux-environment-setup.md) §4.2。Debian 系 `dialout`、Arch 系 `uucp`，别写成一个
+- **串口设备号**：[07](./07-linux-development-guide.md) §1.1、§3.1 ＋ [08](./08-archlinux-environment-setup.md) §4.2 ＋ [09](./09-local-environment-setup.md) §4.2。端口号会变，别写死 `/dev/ttyUSB0`
 - **Python 3.8 是否为硬门槛**：只对润和 OH-SDK + `hb` 成立，fbb 路线不成立。见 [07](./07-linux-development-guide.md) §5、[08](./08-archlinux-environment-setup.md) §6
 - **仓库 slug**：[06](./06-resource-links.md) 是唯一来源；实际无 `ws63_` 前缀、`oh4ob` 小写

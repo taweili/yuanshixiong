@@ -302,7 +302,7 @@ ls -l /dev/ttyUSB0
 
 > 💥 **别照抄 Ubuntu 教程的 `dialout`**。Arch/Omarchy/Manjaro 上 `dialout` 组默认不存在，`usermod -aG dialout` 会静默创建一个空组并把人加进去，串口权限一点没变——报错还看不出来。判断方法就是看 `ls -l /dev/ttyUSB0` 的组名列。
 >
-> 附带一条：`uucp` 组的成员资格还会影响 `adb`、部分调试器；本机 `david` 已在 `uucp`、`adbusers` 内，插上板子即可用，无需任何操作。
+> 附带一条：`uucp` 组的成员资格还会影响 `adb`、部分调试器；实测机上的 `david` 已在 `uucp`、`adbusers` 内，插上板子即可用，无需任何操作。
 
 ### 4.3 官方烧录链路（海思 fbb）：Arch 上可用
 
@@ -315,7 +315,7 @@ fbb flash ws63-liteos-app --port /dev/ttyUSB0 --baud 921600 --manual-reset
 fbb monitor --chip ws63 --port /dev/ttyUSB0 --baud 115200
 ```
 
-因此 §4.1 的 AUR `ws63flash-git`（要 `musl` 编 C）在本机**已经没必要**——除非遇到 fbb 烧不进去的情况，再拿它当备选。
+因此 §4.1 的 AUR `ws63flash-git`（要 `musl` 编 C）在实测机上**已经没必要**——除非遇到 fbb 烧不进去的情况，再拿它当备选。
 
 ### 4.4 官方 BurnTool / OHCode 烧录
 
@@ -357,7 +357,7 @@ sudo pacman -S chromium           # 在线 OHCode
 uv tool install mpremote          # microPython（pipx 亦可；thonny 走 AUR）
 ```
 
-> 本机（Omarchy 4.5）的实际状态与哪些步骤可以跳过，见 [09](./09-local-environment-setup.md) §1、§5。**docker/distrobox/pyenv/python3.8 在这台机器上都不需要装**——fbb 自带工具链和 venv。
+> 实测机（Omarchy 4.5）的实际状态与哪些步骤可以跳过，见 [09](./09-local-environment-setup.md) §1、§5。**docker/distrobox/pyenv/python3.8 在这台机器上都不需要装**——fbb 自带工具链和 venv。
 
 ---
 
